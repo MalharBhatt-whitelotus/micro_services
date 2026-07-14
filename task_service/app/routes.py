@@ -13,8 +13,8 @@ delete task
 task_router = APIRouter(prefix = "/task", tags = ["tasks"])
 
 @task_router.post("/create", response_model = TaskResponse)
-def create_task(request: TaskRequest, name: str, is_complete: bool | None = False ,db: Session = Depends(get_db)):
-    result = logic.create_task(name, is_complete, db)
+async def create_task(request: TaskRequest, task_name: str, user_name: str, is_complete: bool | None = False ,db: Session = Depends(get_db)):
+    result = await logic.create_task(user_name, task_name, is_complete, db)
     if not result["success"]:
         raise HTTPException(status_code = status.HTTP_409_CONFLICT, detail = result["message"])
     return result["data"]
