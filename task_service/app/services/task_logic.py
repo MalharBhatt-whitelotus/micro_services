@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Session
-
+from task_service.app.services.user_client import UserClient as client
 import task_service.app.task_repo as repo
 
 def create_task(name: str, is_complete: bool, db: Session):
@@ -10,9 +10,10 @@ def create_task(name: str, is_complete: bool, db: Session):
         return {"success": False, "message": "User not created."}
     return {"success": True, "data": result}
 
-def get_task(name: str, db: Session):
-    if name.strip() is None:
+async def get_task(username: str, name: str, db: Session):
+    if name.strip() is None or username.strip() is None:
         return {"success": False, "message": "Name cannot be empty."}
+    await client.validate_user(username)
     result = repo.get_task(name, db)
     if not result:
         return {"success": False, "message": "User not created."}
